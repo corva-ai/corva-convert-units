@@ -147,6 +147,10 @@
     "gal/s",
     "gal/min",
     "gal_per_min",
+    "galUS/min",
+    "galus/min",
+    "GPM",
+    "gpm",
     "gal/h",
     "bbl/s",
     "bbl/min",
@@ -387,6 +391,10 @@
     "torr",
     "psi",
     "PSI",
+    "PSIG",
+    "psig",
+    "PSIA",
+    "psia",
     "psiAdjusted",
     "ksiAdjusted",
     "psf",
@@ -400,6 +408,9 @@
   "Gamma Radiation": [
     "API",
     "api",
+    "gAPI",
+    "gapi",
+    "GAPI",
     "api units"
   ],
   "Other": [

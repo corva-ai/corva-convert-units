@@ -137,6 +137,47 @@ class TestAliasResolution:
         assert convert(1, "Kft-lbs", "ft-klbf", measure=measure) == 1
         assert convert(1, "kft-lbs", "ft-klbf", measure=measure) == 1
 
+    @pytest.mark.parametrize(
+        ("alias", "unit"),
+        [
+            ("gAPI", "API"),
+            ("gapi", "API"),
+            ("GAPI", "API"),
+            ("galUS/min", "gal/min"),
+            ("galus/min", "gal/min"),
+            ("GPM", "gal/min"),
+            ("gpm", "gal/min"),
+            ("PSIG", "psi"),
+            ("psig", "psi"),
+            ("PSIA", "psi"),
+            ("psia", "psi"),
+        ],
+    )
+    def test_witsml_spelling_aliases(self, alias, unit):
+        from corva_unit_converter import get_unit_key_by_alias
+
+        assert get_unit_key_by_alias(alias) == unit
+
+    def test_witsml_spelling_conversions(self):
+        assert convert(1, "PSIG", "kPa") == pytest.approx(6.894757, abs=1e-3)
+        assert convert(1, "PSIA", "kPa") == pytest.approx(6.894757, abs=1e-3)
+        assert convert(1, "GPM", "l/min") == pytest.approx(3.785412, abs=1e-3)
+        assert convert(1, "galUS/min", "l/min") == pytest.approx(3.785412, abs=1e-3)
+        assert convert(1, "gAPI", "API") == 1
+
+    @pytest.mark.parametrize(
+        ("bucket", "units"),
+        [
+            ("Gamma Radiation", ["gAPI", "gapi", "GAPI"]),
+            ("Volume Flow Rate", ["galUS/min", "galus/min", "GPM", "gpm"]),
+            ("Pressure", ["PSIG", "psig", "PSIA", "psia"]),
+        ],
+    )
+    def test_witsml_spellings_in_buckets(self, bucket, units):
+        from corva_unit_converter import bucket_mapping
+
+        assert set(units) <= set(bucket_mapping()[bucket])
+
 
 # ---------------------------------------------------------------------------
 # get_measures()
