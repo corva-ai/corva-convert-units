@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.1](https://github.com/corva-ai/corva-convert-units/compare/js@v3.3.0...js@v3.3.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* [DRA-6279] recognize WITSML unit spellings ([#142](https://github.com/corva-ai/corva-convert-units/issues/142)) ([667517b](https://github.com/corva-ai/corva-convert-units/commit/667517b15a43859cb79476601ad3d81d4c1473e2))
+
 ## [3.3.0](https://github.com/corva-ai/corva-convert-units/compare/js@v3.2.0...js@v3.3.0) (2026-10-01)
 
 
