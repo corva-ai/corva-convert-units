@@ -2,7 +2,7 @@ import * as path from 'path';
 import { readFile, writeFile } from 'fs/promises';
 
 export default async ({github, context, core, glob, io, exec, require}) => {
-  const {TAG, NPM_TOKEN, WORKING_DIRECTORY} = process.env;
+  const {TAG, WORKING_DIRECTORY} = process.env;
 
   const devVersionRegex = new RegExp('^v\\d+\\.\\d+\\.\\d+-\\d+$');
   const rcVersionRegex = new RegExp('^v\\d+\\.\\d+\\.\\d+-rc\\.\\d+$');
@@ -18,7 +18,8 @@ export default async ({github, context, core, glob, io, exec, require}) => {
       bumpType = 'next';
       break;
     case semanticVersionRegex.test(TAG):
-      bumpType = 'latest';
+      // 1.x is a maintenance line, `latest` belongs to 3.x
+      bumpType = 'legacy';
       break;
     case context.eventName === 'workflow_dispatch':
       core.warning(`Publishing a test version to NPM`);
@@ -31,15 +32,19 @@ export default async ({github, context, core, glob, io, exec, require}) => {
   }
   core.notice(`Computed bump type for tag ${TAG} is ${bumpType}`);
 
-  core.info('Setting up NPM auth...');
-  const npmrcContents = `//registry.npmjs.org/:_authToken=${NPM_TOKEN}`;
-  await writeFile(path.resolve(WORKING_DIRECTORY, '.npmrc'), npmrcContents);
+  // Tokens would take precedence over OIDC, so keep them out of the publish
+  const {NODE_AUTH_TOKEN: _nodeAuthToken, NPM_TOKEN: _npmToken, ...publishEnv} = process.env;
 
-  core.info('Publishing NPM package...');
-  const {stdout, stderr, exitCode} = await exec.getExecOutput(
+  core.info('Publishing NPM package via OIDC trusted publishing...');
+  const {stderr, exitCode} = await exec.getExecOutput(
     'npm',
     ['publish', '--tag', bumpType, '--access', 'public'],
-    {silent: false, ignoreReturnCode: true, cwd: path.resolve(WORKING_DIRECTORY)}
+    {
+      silent: false,
+      ignoreReturnCode: true,
+      cwd: path.resolve(WORKING_DIRECTORY),
+      env: publishEnv,
+    }
   );
 
   if (exitCode === 0) {
@@ -50,7 +55,7 @@ export default async ({github, context, core, glob, io, exec, require}) => {
   if (stderr.includes('You cannot publish over the previously published versions')) {
     core.warning('⚠️ This version was already published.');
     core.warning('⚠️ In most cases it\'s ok, the version will be updated in a separate pull request');
-  } else if (stderr.includes('npm ERR!')) {
+  } else if (stderr.includes('npm ERR!') || stderr.includes('npm error')) {
     core.setFailed(`❌ Failed to publish NPM package because of an error: ${stderr}`);
   } else {
     core.setFailed(`❌ Failed with unknown error: ${stderr}`);
