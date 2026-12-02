@@ -133,6 +133,38 @@ describe('alias resolution', () => {
     expect(getUnitKeyByAlias('tons')).toBe('ton');
   });
 
+  it.each([
+    ['gAPI', 'API'],
+    ['gapi', 'API'],
+    ['GAPI', 'API'],
+    ['galUS/min', 'gal/min'],
+    ['galus/min', 'gal/min'],
+    ['GPM', 'gal/min'],
+    ['gpm', 'gal/min'],
+    ['PSIG', 'psi'],
+    ['psig', 'psi'],
+    ['PSIA', 'psi'],
+    ['psia', 'psi'],
+  ])('resolves WITSML spelling "%s" to "%s"', (alias, unit) => {
+    expect(getUnitKeyByAlias(alias)).toBe(unit);
+  });
+
+  it('converts from WITSML unit spellings', () => {
+    expect(convert(1, 'PSIG', 'kPa')).toBeCloseTo(6.894757, 3);
+    expect(convert(1, 'PSIA', 'kPa')).toBeCloseTo(6.894757, 3);
+    expect(convert(1, 'GPM', 'l/min')).toBeCloseTo(3.785412, 3);
+    expect(convert(1, 'galUS/min', 'l/min')).toBeCloseTo(3.785412, 3);
+    expect(convert(1, 'gAPI', 'API')).toBe(1);
+  });
+
+  it.each([
+    ['Gamma Radiation', ['gAPI', 'gapi', 'GAPI']],
+    ['Volume Flow Rate', ['galUS/min', 'galus/min', 'GPM', 'gpm']],
+    ['Pressure', ['PSIG', 'psig', 'PSIA', 'psia']],
+  ])('lists WITSML spellings in the "%s" bucket', (bucket, units) => {
+    expect(bucketMapping[bucket]).toEqual(expect.arrayContaining(units));
+  });
+
   it('getUnitKeyByAlias resolves known alias', () => {
     expect(getUnitKeyByAlias('meter')).toBe('m');
   });

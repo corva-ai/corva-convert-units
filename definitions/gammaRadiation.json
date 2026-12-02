@@ -7,7 +7,7 @@
         "display": "API Units"
       },
       "to_anchor": 1,
-      "aliases": ["API", "api", "api units"]
+      "aliases": ["API", "api", "gAPI", "gapi", "GAPI", "api units"]
     }
   },
   "imperial": {
@@ -18,7 +18,7 @@
         "display": "API Units"
       },
       "to_anchor": 1,
-      "aliases": ["API", "api", "api units"]
+      "aliases": ["API", "api", "gAPI", "gapi", "GAPI", "api units"]
     }
   },
   "_anchors": {
