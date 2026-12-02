@@ -18,7 +18,8 @@ export default async ({github, context, core, glob, io, exec, require}) => {
       bumpType = 'next';
       break;
     case semanticVersionRegex.test(TAG):
-      bumpType = 'latest';
+      // 1.x is a maintenance line, `latest` belongs to 3.x
+      bumpType = 'legacy';
       break;
     case context.eventName === 'workflow_dispatch':
       core.warning(`Publishing a test version to NPM`);
